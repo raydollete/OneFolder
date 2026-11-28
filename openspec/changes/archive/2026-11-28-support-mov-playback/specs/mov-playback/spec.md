@@ -58,10 +58,10 @@ The system SHALL persist the probed codec names with the file row (nullable colu
 - **WHEN** the codec-table version constant is bumped in a release
 - **THEN** verdicts re-derive from the stored codec names for files whose stamp predates the version without requiring a new probe to change the badge
 
-#### Scenario: Sidecar renders from persisted codecs
+#### Scenario: Sidecar renders from persisted facts
 
-- **WHEN** the read-only web gallery lists a file whose codecs were probed by the desktop app
-- **THEN** the badge state renders from the persisted codec columns without any probe executed by the server
+- **WHEN** the read-only web gallery lists a file whose codecs and container were probed by the desktop app
+- **THEN** the badge state renders from the persisted codec and container columns without any probe executed by the server
 
 ### Requirement: Unplayable clips are badged in the gallery
 

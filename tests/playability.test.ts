@@ -14,7 +14,7 @@
  * across builds.
  */
 
-import { derivePlayability } from '../src/frontend/image/playability';
+import { derivePlayability, unplayableReason } from '../src/frontend/image/playability';
 
 // ---------------------------------------------------------------------------
 // 1. Table-driven verdicts
@@ -127,5 +127,32 @@ describe('derivePlayability', () => {
     expect(derivePlayability('h264', 'aac', 'webm')).toBe('playable');
     expect(derivePlayability('h264', 'aac', 'mpegts,foo')).toBe('unplayable');
     expect(derivePlayability('h264', 'aac', 'foo-mpegts-bar')).toBe('unplayable');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 2. Reason token shown by the badge/banner for unplayable verdicts
+// ---------------------------------------------------------------------------
+
+describe('unplayableReason', () => {
+  it('names the failing video codec', () => {
+    expect(unplayableReason('hevc', 'aac', null)).toBe('HEVC');
+    expect(unplayableReason('prores', null, 'mov,mp4,m4a')).toBe('PRORES');
+  });
+
+  it('names the AUDIO codec when the video codec itself is decodable', () => {
+    // A playable H.264 stream with AC-3 audio must not claim "H264 is not decodable".
+    expect(unplayableReason('h264', 'ac-3', null)).toBe('AC-3');
+    expect(unplayableReason('h264', 'PCM_S16LE', null)).toBe('PCM_S16LE');
+    expect(unplayableReason('vp9', 'flac', 'webm')).toBe('FLAC');
+  });
+
+  it('is container-driven for mpegts regardless of codec strings', () => {
+    expect(unplayableReason('h264', 'aac', 'mpegts')).toBe('MPEG-TS');
+  });
+
+  it('normalizes casing like the verdict', () => {
+    expect(unplayableReason('H264', 'AAC', 'MPEGTS')).toBe('MPEG-TS');
+    expect(unplayableReason('HEVC', 'aac', null)).toBe('HEVC');
   });
 });

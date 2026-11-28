@@ -13,7 +13,7 @@
     "test": "jest",
     "package": "yarn build && electron-builder",
     "package:portable": "yarn build && electron-builder --win portable",
-    "package:appimage": "yarn build && node scripts/prepare-icons.js && electron-builder --linux AppImage",
+    "package:appimage": "yarn build && node scripts/prepare-icons.js && electron-builder --linux AppImage --publish never",
     "verify:appimage": "node scripts/verify-appimage.js",
     "logo": "ncp ./resources/logo/icns/onefolder-logomark-fc.icns ./build/icon.icns && ncp ./resources/logo/ico/onefolder-logomark-fc-256x256.ico ./build/icon.ico",
     "build": "rimraf dist && yarn production && yarn build:web && yarn logo",

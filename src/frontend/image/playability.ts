@@ -98,6 +98,35 @@ export function derivePlayability(
   return PLAYABLE_AUDIO_CODECS[audio] === true ? 'playable' : 'unplayable';
 }
 
+/**
+ * Upper-case reason token to display for an `unplayable` verdict — the single
+ * source the surfaces (badge tooltip, banner) read, sharing the same tables
+ * and container predicate as `derivePlayability` so reason and verdict can
+ * never drift: 'MPEG-TS' when the verdict is container-driven; otherwise the
+ * codec of the stream that FAILED the table — the audio codec when the video
+ * codec is itself Chromium-decodable (a playable H.264 video with AC-3 audio
+ * must not claim "H264 is not decodable"), the video codec otherwise.
+ */
+export function unplayableReason(
+  videoCodec?: string | null,
+  audioCodec?: string | null,
+  formatName?: string | null,
+): string {
+  if (usesContainerReason(formatName)) return 'MPEG-TS';
+
+  const video = normalize(videoCodec);
+  const audio = normalize(audioCodec);
+  if (
+    video !== null &&
+    PLAYABLE_VIDEO_CODECS[video] === true &&
+    audio !== null &&
+    PLAYABLE_AUDIO_CODECS[audio] !== true
+  ) {
+    return audio.toUpperCase();
+  }
+  return (video ?? '').toUpperCase();
+}
+
 /** Lower-case a codec name, folding null/undefined/blank to `null` (absent). */
 function normalize(codec: string | null | undefined): string | null {
   if (codec === null || codec === undefined) return null;

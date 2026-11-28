@@ -2,7 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react-lite';
 
 import { ClientFile } from 'src/frontend/entities/File';
-import { derivePlayability, usesContainerReason } from 'src/frontend/image/playability';
+import { derivePlayability, unplayableReason, usesContainerReason } from 'src/frontend/image/playability';
 
 interface UnplayableBannerProps {
   file: ClientFile;
@@ -45,10 +45,13 @@ export const UnplayableBanner = observer(function UnplayableBanner({
   if (derivePlayability(file.videoCodec, file.audioCodec, file.formatName) !== 'unplayable') {
     return null;
   }
-  // Reason token: the container for an MPEG-TS verdict (the derivation's own
-  // predicate — banner and verdict can never drift), the probed codec otherwise.
+  // Reason token: the container for an MPEG-TS verdict, otherwise the codec
+  // of the stream that FAILED the table — the audio codec when the video
+  // codec is itself decodable, so a playable H.264 clip with AC-3 audio is
+  // not announced as "H264 is not decodable" (the derivation's own single
+  // source — banner and verdict can never drift).
   const containerDriven = usesContainerReason(file.formatName);
-  const reason = containerDriven ? 'MPEG-TS' : (file.videoCodec ?? '').trim().toUpperCase();
+  const reason = unplayableReason(file.videoCodec, file.audioCodec, file.formatName);
   const cause = containerDriven
     ? 'MPEG-TS is not demuxable in this app'
     : `${reason} is not decodable in this app`;

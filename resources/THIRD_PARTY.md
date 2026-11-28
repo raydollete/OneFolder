@@ -48,20 +48,20 @@ the build you are shipping.
 ## FFmpeg — Linux x86_64 (`resources/ffmpeg/linux/ffmpeg`)
 
 - **Upstream:** FFmpeg
-- **Version:** `n8.1.2-50-g1a748fe2cd-20260906` (release/8.1 branch, static GPL build)
+- **Version:** `n8.1.3-18-g46d899d7a0-20261012` (release/8.1 branch, static GPL build)
 - **Distributor:** BtbN FFmpeg-Builds (statically linked Linux x86_64 GPL build)
 - **Source URL:** https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz
-- **File:** `resources/ffmpeg/linux/ffmpeg` (mode 0755, 145410576 bytes)
-- **SHA-256:** `f07daf4016a556eb7657eb32a1027ec7a818da20c558695fcf0fe4764074ba5d`
+- **File:** `resources/ffmpeg/linux/ffmpeg` (mode 0755, 172328840 bytes)
+- **SHA-256:** `5c2066c217e63d0e58808d8ac5cc807fe4b29754c3211c9975efa8eeddf497de`
 
 ## FFprobe — Linux x86_64 (`resources/ffmpeg/linux/ffprobe`)
 
 - **Upstream:** FFmpeg (ffprobe)
-- **Version:** `n8.1.2-50-g1a748fe2cd-20260906` (same build as the ffmpeg above)
+- **Version:** `n8.1.3-18-g46d899d7a0-20261012` (same build as the ffmpeg above)
 - **Distributor:** BtbN FFmpeg-Builds (statically linked Linux x86_64 GPL build)
 - **Source URL:** https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz
-- **File:** `resources/ffmpeg/linux/ffprobe` (mode 0755, 145197456 bytes)
-- **SHA-256:** `cab54d2f10cb38a552b4fc9f35cdb6d28dd4c69b3089e96c1517d8f1cd3d16ab`
+- **File:** `resources/ffmpeg/linux/ffprobe` (mode 0755, 172095304 bytes)
+- **SHA-256:** `2f54298b661ce34c4048362753d3010bb110bf50002b11449d4c8dc8db839d4d`
 
 ### License and redistribution obligations (Linux FFmpeg / FFprobe)
 
@@ -73,9 +73,9 @@ portable Linux artifact) triggers the GPLv3 obligations:
 - **Source availability.** The complete corresponding source code for this exact
   FFmpeg build, plus the source of the GPL libraries linked into it, must be
   offered to recipients. BtbN publishes the reproducible build scripts and pins
-  the FFmpeg commit (`g1a748fe2cd` on the `release/8.1` branch) at
+  the FFmpeg commit (`g46d899d7a0` on the `release/8.1` branch) at
   https://github.com/BtbN/FFmpeg-Builds; FFmpeg source is at
-  https://git.ffmpeg.org/ffmpeg.git (tag/commit `1a748fe2cd`). The OneFolder
+  https://git.ffmpeg.org/ffmpeg.git (tag/commit `46d899d7a0`). The OneFolder
   release must carry a written offer or a link to this corresponding source.
 - **License text.** A copy of the GPLv3 license text must be included with the
   distribution.

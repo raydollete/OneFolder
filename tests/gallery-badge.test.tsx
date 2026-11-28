@@ -56,7 +56,8 @@ jest.mock(
   () => new Proxy({}, { get: () => () => null }),
 );
 
-import { UnplayableBadge } from '../src/frontend/containers/ContentView/GalleryItem';
+import { ThumbnailTags, UnplayableBadge } from '../src/frontend/containers/ContentView/GalleryItem';
+import { CommandDispatcher } from '../src/frontend/containers/ContentView/Commands';
 import { ClientFile } from '../src/frontend/entities/File';
 
 /** Minimal plain object — only the codec/container facts the badge reads. */
@@ -162,4 +163,34 @@ test('Matroska (mkv) row with HEVC is badged by codec with the carried codec too
     'HEVC is not decodable in this app — use "Re-encode (x264)" in the Tools panel',
   );
   expect(tooltip).not.toContain('MPEG-TS');
+});
+
+test('audio-driven unplayable row names the failing audio codec, not the playable video codec', async () => {
+  const container = await renderBadge(makeFile('h264', 'ac-3'));
+
+  const badge = container.querySelector('.unplayable-badge');
+  expect(badge).not.toBeNull();
+  const tooltip = [
+    badge!.getAttribute('title'),
+    badge!.querySelector('.tag')?.getAttribute('data-tooltip'),
+  ].join(' / ');
+  expect(tooltip).toContain('AC-3 is not decodable in this app');
+  expect(tooltip).not.toMatch(/h264/i);
+});
+
+test('mounted ThumbnailTags keeps the .thumbnail-tags class (carried overlay positioning)', async () => {
+  // Regression (rad-verify): the class was dropped when the badge mounted
+  // beside the thumbnail, silently un-styling the tag overlay (.masonry
+  // .thumbnail-tags rules: absolute bottom, hover expansion, drag-export).
+  const tag = { id: 't1', name: 'holiday', viewColor: '#fff', path: ['holiday'] };
+  const file = { tags: [tag] } as unknown as ClientFile;
+  const eventManager = new Proxy({}, { get: () => () => null }) as unknown as CommandDispatcher;
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root: Root = createRoot(container);
+  await act(async () => {
+    root.render(React.createElement(ThumbnailTags, { file, eventManager }));
+  });
+  expect(container.querySelector('span.thumbnail-tags')).not.toBeNull();
+  expect(container.querySelectorAll('span.thumbnail-tags .tag')).toHaveLength(1);
 });

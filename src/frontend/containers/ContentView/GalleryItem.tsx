@@ -13,7 +13,7 @@ import { usePromise } from '../../hooks/usePromise';
 import { CommandDispatcher, MousePointerEvent } from './Commands';
 import { ITransform } from './Masonry/layout-helpers';
 import { GalleryVideoPlaybackMode } from 'src/frontend/stores/UiStore';
-import { derivePlayability, usesContainerReason } from 'src/frontend/image/playability';
+import { derivePlayability, unplayableReason, usesContainerReason } from 'src/frontend/image/playability';
 
 interface ItemProps {
   file: ClientFile;
@@ -335,13 +335,15 @@ export const UnplayableBadge = observer(({ file }: { file: ClientFile }) => {
     return null;
   }
   // Container-driven verdicts state the reason only (UI review: remediation
-  // belongs to the banner); codec-driven verdicts name the codec and point at
-  // the Tools panel's existing Re-encode (x264) tool. The container test is
-  // the derivation's own predicate — badge and verdict can never drift.
+  // belongs to the banner); codec-driven verdicts name the FAILING stream —
+  // audio as well, so a playable H.264 video with, say, AC-3 audio never
+  // claims "H264 is not decodable" — and point at the Tools panel's existing
+  // Re-encode (x264) tool. The container test and the reason token read the
+  // derivation's own predicates — badge and verdict can never drift.
   const containerDriven = usesContainerReason(file.formatName);
   const tooltip = containerDriven
     ? 'MPEG-TS is not demuxable in this app'
-    : `${file.videoCodec!.toUpperCase()} is not decodable in this app — use "Re-encode (x264)" in the Tools panel`;
+    : `${unplayableReason(file.videoCodec, file.audioCodec, file.formatName)} is not decodable in this app — use "Re-encode (x264)" in the Tools panel`;
   return (
     <span className="unplayable-badge" role="note" aria-hidden={false} title={tooltip}>
       <Tag text="Not playable" tooltip={tooltip} />
@@ -353,6 +355,7 @@ export const ThumbnailTags = observer(
   ({ file, eventManager }: { file: ClientFile; eventManager: CommandDispatcher }) => {
     return (
       <span
+        className="thumbnail-tags"
         onClick={eventManager.select}
         onDoubleClick={eventManager.preview}
         onContextMenu={eventManager.showContextMenu}
