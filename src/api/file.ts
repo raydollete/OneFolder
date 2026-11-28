@@ -71,6 +71,7 @@ export const IMG_EXTENSIONS = [
   'webm',
   'ogg',
   'mov',
+  'm4v',
   'mkv',
   'ts',
 ] as const;

@@ -89,7 +89,15 @@ export async function isDirEmpty(dir: string) {
 
 /** The single authoritative video-extension list (discovery only — NEVER a
  *  playability test; playability is src/frontend/image/playability.ts). */
-const VIDEO_FILE_EXTENSIONS: readonly string[] = ['webm', 'mp4', 'ogg', 'mov', 'mkv', 'ts'];
+export const VIDEO_FILE_EXTENSIONS: readonly string[] = [
+  'webm',
+  'mp4',
+  'ogg',
+  'mov',
+  'm4v',
+  'mkv',
+  'ts',
+];
 
 export function isFileExtensionVideo(fileExtension: string) {
   return VIDEO_FILE_EXTENSIONS.includes(fileExtension);

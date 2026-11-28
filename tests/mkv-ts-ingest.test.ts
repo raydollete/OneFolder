@@ -74,18 +74,21 @@ describe('mediaTypeMatches with mkv/ts', () => {
   });
 });
 
-describe('ExifIO video-extension pattern', () => {
-  // Mirrors common/ExifIO.isVideoFile's regex without instantiating ExifIO
-  // (private method, native exiftool dependency).
-  const videoExtensionPattern = /\.(mp4|webm|ogg|mov|mkv|ts)$/;
+describe('ExifIO video-extension check', () => {
+  // Mirrors common/ExifIO.isVideoFile without instantiating ExifIO (private
+  // method, native exiftool dependency): lower-cased extension through the
+  // shared isFileExtensionVideo predicate (support-m4v-playback).
+  const isVideoPath = (filepath: string): boolean => {
+    const dot = filepath.lastIndexOf('.');
+    return dot !== -1 && isFileExtensionVideo(filepath.slice(dot + 1).toLowerCase());
+  };
 
-  it('accepts .MKV/.TS case-insensitively via the same lowercase+pattern check', () => {
-    expect('.MKV'.toLowerCase().match(videoExtensionPattern) !== null).toBe(true);
-    expect('clip.MKV'.toLowerCase().match(videoExtensionPattern) !== null).toBe(true);
-    expect('clip.TS'.toLowerCase().match(videoExtensionPattern) !== null).toBe(true);
+  it('accepts .MKV/.TS case-insensitively', () => {
+    expect(isVideoPath('clip.MKV')).toBe(true);
+    expect(isVideoPath('clip.TS')).toBe(true);
   });
 
   it('rejects non-video extensions', () => {
-    expect('photo.jpg'.toLowerCase().match(videoExtensionPattern)).toBeNull();
+    expect(isVideoPath('photo.jpg')).toBe(false);
   });
 });

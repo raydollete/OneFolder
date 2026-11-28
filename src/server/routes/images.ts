@@ -92,7 +92,7 @@ function webMimeType(filePath: string): string | null {
 // video (a `<video>` element loads the original, never a decoded preview).
 // ---------------------------------------------------------------------------
 
-const VIDEO_FORMAT_MIME: Record<string, string> = {
+export const VIDEO_FORMAT_MIME: Record<string, string> = {
   // The containers this change adds to the lane.
   mkv: 'video/x-matroska',
   ts: 'video/mp2t',
@@ -100,6 +100,8 @@ const VIDEO_FORMAT_MIME: Record<string, string> = {
   // to 415 here, which left the sidecar streaming some web-loadable formats and
   // refusing others; /original serves all of them now.
   mov: 'video/quicktime',
+  // .m4v is an MP4 profile; video/mp4 is the type every browser <video> accepts.
+  m4v: 'video/mp4',
   mp4: 'video/mp4',
   webm: 'video/webm',
   ogg: 'video/ogg',

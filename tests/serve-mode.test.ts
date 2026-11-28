@@ -192,6 +192,7 @@ const MOV_ID = '2f7a1c34-9b2e-4a71-8c50-6d3e0b1a4f16';
 const MP4_ID = '2f7a1c34-9b2e-4a71-8c50-6d3e0b1a4f17';
 const WEBM_ID = '2f7a1c34-9b2e-4a71-8c50-6d3e0b1a4f18';
 const OGG_ID = '2f7a1c34-9b2e-4a71-8c50-6d3e0b1a4f19';
+const M4V_ID = '2f7a1c34-9b2e-4a71-8c50-6d3e0b1a4f1a';
 
 /** Shared marker payload for the lane-container fixtures. */
 const FIXTURE_BYTES = [0xde, 0xad, 0xbe, 0xef];
@@ -213,6 +214,10 @@ function stubDb(root: string, outside: string): ImagesRouterDb {
     [MP4_ID, { absolutePath: path.join(root, 'clip.mp4'), locationId: 'loc-1', relativePath: 'clip.mp4' }],
     [WEBM_ID, { absolutePath: path.join(root, 'clip.webm'), locationId: 'loc-1', relativePath: 'clip.webm' }],
     [OGG_ID, { absolutePath: path.join(root, 'clip.ogg'), locationId: 'loc-1', relativePath: 'clip.ogg' }],
+    [
+      M4V_ID,
+      { absolutePath: path.join(root, 'clip.m4v'), locationId: 'loc-1', relativePath: 'clip.m4v' },
+    ],
     // Catalogued in the DB but living outside the registered location — the
     // containment assertion in path-resolver must still reject it.
     [OUTSIDE_ID, { absolutePath: path.join(outside, 'leaked.mkv'), locationId: 'loc-1', relativePath: 'leaked.mkv' }],
@@ -254,6 +259,7 @@ describe('sidecar /api/original/:id and /api/preview/:id container Content-Type'
     await fse.writeFile(path.join(libraryDir, 'clip.mp4'), Buffer.from(FIXTURE_BYTES));
     await fse.writeFile(path.join(libraryDir, 'clip.webm'), Buffer.from(FIXTURE_BYTES));
     await fse.writeFile(path.join(libraryDir, 'clip.ogg'), Buffer.from(FIXTURE_BYTES));
+    await fse.writeFile(path.join(libraryDir, 'clip.m4v'), Buffer.from(FIXTURE_BYTES));
     await fse.writeFile(path.join(outsideDir, 'leaked.mkv'), Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
 
     const app = express();
@@ -312,6 +318,8 @@ describe('sidecar /api/original/:id and /api/preview/:id container Content-Type'
     ['mp4', MP4_ID, 'video/mp4'],
     ['webm', WEBM_ID, 'video/webm'],
     ['ogg', OGG_ID, 'video/ogg'],
+    // support-m4v-playback: .m4v is an MP4 profile, served as video/mp4.
+    ['m4v', M4V_ID, 'video/mp4'],
   ];
   for (const [ext, id, mimeType] of laneContainers) {
     it(`serves a .${ext} original as ${mimeType}`, async () => {

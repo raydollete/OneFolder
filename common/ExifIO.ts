@@ -46,7 +46,7 @@ import fse from 'fs-extra';
 import { action, makeObservable, observable, runInAction } from 'mobx';
 import exiftool from '@logion/node-exiftool';
 import { IS_WIN } from './process';
-import { getExtraResourcePath } from './fs';
+import { getExtraResourcePath, isFileExtensionVideo } from './fs';
 
 // The exif binary is placed using ElectronBuilder's extraResources:
 const exiftoolRunnable = IS_WIN ? 'exiftool.exe' : 'exiftool.pl';
@@ -114,7 +114,8 @@ class ExifIO {
    * @returns true if the file is a video file
    */
   private isVideoFile(filepath: string): boolean {
-    return filepath.toLowerCase().match(/\.(mp4|webm|ogg|mov|mkv|ts)$/) !== null;
+    const dot = filepath.lastIndexOf('.');
+    return dot !== -1 && isFileExtensionVideo(filepath.slice(dot + 1).toLowerCase());
   }
 
   /**

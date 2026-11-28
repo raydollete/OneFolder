@@ -13,6 +13,7 @@ import {
   fileIdentityKey,
 } from './locationReconciliation';
 import { planCacheRenames } from './portableCacheMigration';
+import { defaultEnabledExtensions, ExtensionPrefs, mergeExtensionPrefs } from './extensionPrefs';
 import { DataStorage } from '../../api/data-storage';
 import { OrderDirection } from '../../api/data-storage-search';
 import { FileDTO, IMG_EXTENSIONS, IMG_EXTENSIONS_TYPE } from '../../api/file';
@@ -30,8 +31,6 @@ import {
 } from 'src/ipc/videoProbePass';
 import RootStore from './RootStore';
 import TagStore from './TagStore';
-
-type Preferences = { extensions: IMG_EXTENSIONS_TYPE[] };
 
 function getLocationPrefsKey(prefix?: string): string {
   return prefix ? `${prefix}:location-store-preferences` : 'location-store-preferences';
@@ -88,17 +87,21 @@ class LocationStore {
   }
 
   @action async init(): Promise<void> {
-    // Restore preferences
+    // Restore preferences. A saved selection gains every format added since it
+    // was saved (support-m4v-playback) and is written back in the current shape;
+    // with no readable selection the defaults apply (EXR off, experimental).
+    let saved: unknown;
     try {
-      const prefs = JSON.parse(
+      saved = JSON.parse(
         localStorage.getItem(getLocationPrefsKey(this.storageKeyPrefix || undefined)) || '',
-      ) as Preferences;
-      (prefs.extensions || IMG_EXTENSIONS).forEach((ext) => this.enabledFileExtensions.add(ext));
+      );
     } catch (e) {
-      // If no preferences found, use defaults
-      IMG_EXTENSIONS.forEach((ext) => this.enabledFileExtensions.add(ext));
-      // By default, disable EXR for now (experimental)
-      this.enabledFileExtensions.delete('exr');
+      saved = undefined;
+    }
+    if (saved === undefined) {
+      defaultEnabledExtensions().forEach((ext) => this.enabledFileExtensions.add(ext));
+    } else {
+      this.setSupportedImageExtensions(new Set(mergeExtensionPrefs(saved)));
     }
 
     // Get dirs from backend
@@ -774,7 +777,10 @@ class LocationStore {
     localStorage.setItem(
       getLocationPrefsKey(this.storageKeyPrefix || undefined),
       JSON.stringify(
-        { extensions: Array.from(this.enabledFileExtensions) } as Preferences,
+        {
+          extensions: Array.from(this.enabledFileExtensions),
+          knownExtensions: [...IMG_EXTENSIONS],
+        } as ExtensionPrefs,
         null,
         2,
       ),

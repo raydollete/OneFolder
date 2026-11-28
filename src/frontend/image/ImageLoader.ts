@@ -45,6 +45,7 @@ const FormatHandlers: Record<IMG_EXTENSIONS_TYPE, FormatHandlerType> = {
   webm: 'web',
   ogg: 'web',
   mov: 'web',
+  m4v: 'web',
   mkv: 'web',
   ts: 'web',
 };
